@@ -52,6 +52,11 @@ class Card < ApplicationRecord
   has_many :reviews
   has_many :printings,
            primary_key: :id
+  has_one :latest_printing,
+          -> { where(is_latest_printing: true) },
+          class_name: 'Printing',
+          primary_key: :id,
+          inverse_of: :card
 
   has_many :card_cycles, through: :printings
   has_many :card_sets, through: :printings

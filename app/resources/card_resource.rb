@@ -76,7 +76,7 @@ class CardResource < ApplicationResource # rubocop:disable Metrics/ClassLength
       @object.face_indices.each do |index|
         f = { index:,
               images: images(@object.latest_printing_id,
-                             @object.printings.order(:date_release).reverse_order.first.xlarge_image?,
+                             @object.latest_printing&.xlarge_image?,
                              face_index: index) }
         f[:base_link] = @object.faces_base_link[index] if @object.faces_base_link[index]
         f[:display_subtypes] = @object.faces_display_subtypes[index] if @object.faces_display_subtypes[index]
@@ -96,7 +96,7 @@ class CardResource < ApplicationResource # rubocop:disable Metrics/ClassLength
   attribute :restrictions, :hash
   attribute :latest_printing_id, :string
   attribute :latest_printing_images, :hash do
-    images(@object.latest_printing_id, @object.printings.order(:date_release).reverse_order.first.xlarge_image?,
+    images(@object.latest_printing_id, @object.latest_printing&.xlarge_image?,
            has_narrative_image: @object.narrative_text.present?)
   end
 
@@ -164,6 +164,10 @@ class CardResource < ApplicationResource # rubocop:disable Metrics/ClassLength
   end
 
   many_to_many :card_pools
+
+  def base_scope
+    Card.preload(:latest_printing)
+  end
 
   private
 
